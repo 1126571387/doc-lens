@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DocLens 设置</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin:0; padding:32px 24px 48px; font:400 14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+         background:#141517; color:#e9e9e6; }
+  .wrap { max-width:640px; margin:0 auto; }
+  h1 { font-size:18px; font-weight:500; margin:0 0 4px; }
+  .sub { color:#9b9ea4; font-size:13px; margin:0 0 28px; }
+  .field { margin:0 0 20px; }
+  label { display:block; font-size:13px; color:#c8c9cb; margin:0 0 6px; }
+  .hint { font-size:12px; color:#8b8e94; margin:6px 0 0; line-height:1.6; }
+  input[type=text], input[type=number], select {
+    width:100%; box-sizing:border-box; padding:8px 10px; font:inherit; font-size:13px;
+    color:#e9e9e6; background:#1d1f22; border:1px solid #33363b; border-radius:8px; outline:none;
+  }
+  input:focus, select:focus { border-color:#378ADD; }
+  .row { display:flex; gap:10px; align-items:center; }
+  .row > * { flex:1 1 auto; }
+  .row > button { flex:0 0 auto; }
+  button { font:inherit; font-size:13px; padding:8px 14px; border-radius:8px; cursor:pointer;
+           border:1px solid #33363b; background:#24262a; color:#e9e9e6; }
+  button:hover { border-color:#4a4d53; }
+  button.primary { background:#185FA5; border-color:#185FA5; color:#fff; }
+  button.primary:hover { background:#2f74bd; }
+  .switch { display:flex; align-items:center; gap:8px; font-size:13px; color:#c8c9cb; }
+  .switch input { flex:0 0 auto; }
+  #msg { margin-top:16px; font-size:13px; min-height:20px; }
+  .ok { color:#5DCAA5; } .bad { color:#E24B4A; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#0f1012;
+         padding:1px 5px; border-radius:4px; }
+  .box { border:1px solid #33363b; border-radius:10px; padding:14px 16px; margin:0 0 24px; background:#1a1c1f; }
+  .box h2 { font-size:13px; font-weight:500; margin:0 0 10px; color:#e9e9e6; }
+  .box ol { margin:0; padding-left:18px; font-size:12px; color:#9b9ea4; line-height:1.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DocLens · 文档内联解析</h1>
+  <p class="sub">选中技术文档里的任意一段，在页面内直接得到中文解析。全部推理走本地 Ollama。</p>
+
+  <div class="box">
+    <h2>接入 Ollama</h2>
+    <div class="field">
+      <label>服务地址</label>
+      <div class="row">
+        <input id="host" type="text" placeholder="http://127.0.0.1:11434">
+        <button id="refresh">刷新模型</button>
+      </div>
+      <p class="hint">默认 <code>http://127.0.0.1:11434</code>。如果你改过 OLLAMA_HOST，这里填对应地址。</p>
+    </div>
+
+    <div class="field">
+      <label>模型</label>
+      <select id="model"></select>
+      <p class="hint">推荐 7B 以上的指令模型（解释类任务对中文表达要求高）。4B 也能用，但偶尔会漏掉版本差异。</p>
+    </div>
+
+    <div class="field">
+      <div class="switch"><input id="think" type="checkbox"> 启用思维链（think）</div>
+      <p class="hint">qwen3 系列支持。开启后答案更细，但首字延迟明显变长；默认关闭。</p>
+    </div>
+
+    <div class="field">
+      <label>温度</label>
+      <input id="temp" type="number" min="0" max="1.5" step="0.1">
+      <p class="hint">解释文档建议 0.2–0.4，压低发散、保证 API 名准确。</p>
+    </div>
+  </div>
+
+  <div class="row" style="justify-content:flex-start">
+    <button id="save" class="primary">保存</button>
+    <button id="test">测试连接</button>
+  </div>
+  <div id="msg"></div>
+
+  <div class="box" style="margin-top:28px">
+    <h2>连不上？按顺序检查</h2>
+    <ol>
+      <li>终端执行 <code>ollama list</code>，确认服务和模型都在。</li>
+      <li>Windows 设置环境变量 <code>OLLAMA_ORIGINS=*</code>，然后重启 <code>ollama serve</code>（扩展的请求来源是 chrome-extension://，默认不被允许）。</li>
+      <li>点上面的「测试连接」，能看到模型回复就说明通了。</li>
+    </ol>
+  </div>
+</div>
+<script src="options.js"></script>
+</body>
+</html>

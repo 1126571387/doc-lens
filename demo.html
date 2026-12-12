@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synchronizing with Effects · 本地测试页</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0f1012; color: #d9d9d6;
+    font: 400 15px/1.85 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .banner {
+    background: #1b2a33; border-bottom: 1px solid #2d4753; color: #9fd4e0;
+    font-size: 13px; padding: 9px 22px; position: sticky; top: 0; z-index: 5;
+  }
+  .banner b { color: #d7f0f7; font-weight: 500; }
+  .layout { display: flex; max-width: 1180px; margin: 0 auto; }
+  nav {
+    width: 232px; flex: 0 0 auto; border-right: 1px solid #22252a; padding: 26px 16px;
+    font-size: 13px; color: #8b8f96; position: sticky; top: 34px; align-self: flex-start;
+    height: calc(100vh - 34px); overflow: auto;
+  }
+  nav h4 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5f636a; margin: 18px 0 6px; font-weight: 500; }
+  nav a { display: block; color: #9aa0a8; text-decoration: none; padding: 4px 8px; border-radius: 5px; }
+  nav a:hover { background: #1b1e22; color: #cfd3d8; }
+  nav a.on { background: #1f2429; color: #e6e9ec; }
+  article { padding: 34px 44px 90px; max-width: 760px; }
+  h1 { font-size: 30px; font-weight: 500; letter-spacing: -.01em; margin: 0 0 6px; color: #f0f0ee; }
+  .lead { color: #8b8f96; font-size: 15px; margin: 0 0 30px; border-bottom: 1px solid #22252a; padding-bottom: 22px; }
+  h2 { font-size: 20px; font-weight: 500; margin: 34px 0 10px; color: #ececea; }
+  h3 { font-size: 16px; font-weight: 500; margin: 24px 0 8px; color: #e2e2e0; }
+  p { margin: 0 0 14px; color: #c5c8cc; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: #1a1d21; padding: 1px 5px; border-radius: 4px; color: #e5c07b; }
+  pre { background: #16191d; border: 1px solid #23272c; border-radius: 10px; padding: 14px 16px; overflow: auto; margin: 14px 0 18px; }
+  pre code { background: none; padding: 0; color: #cdd6e2; font-size: 13px; line-height: 1.7; }
+  .k { color: #c678dd } .s { color: #98c379 } .f { color: #61afef } .c { color: #5f636a; font-style: italic }
+  blockquote { margin: 16px 0; padding: 10px 16px; border-left: 3px solid #185FA5; background: #14181d; color: #a8b0b8; }
+  hr { border: 0; border-top: 1px solid #22252a; margin: 30px 0; }
+  .tip { font-size: 13px; color: #8b8f96; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <b>DocLens 测试页</b> — 选中下面任意一句英文或代码，点「解析」看效果。这一页直接连本地 Ollama，不依赖扩展。
+</div>
+
+<div class="layout">
+  <nav>
+    <h4>Learn React</h4>
+    <a href="#">Quick Start</a>
+    <a href="#">Tutorial</a>
+    <a href="#">Thinking in React</a>
+    <h4>Managing State</h4>
+    <a href="#">State as a Snapshot</a>
+    <a href="#">Choosing the State Structure</a>
+    <h4>Escape Hatches</h4>
+    <a href="#">Referencing Values with Refs</a>
+    <a class="on" href="#">Synchronizing with Effects</a>
+    <a href="#">You Might Not Need an Effect</a>
+    <h4>Reference</h4>
+    <a href="#">useEffect</a>
+    <a href="#">useLayoutEffect</a>
+  </nav>
+
+  <article>
+    <h1>Synchronizing with Effects</h1>
+    <p class="lead">Some components need to synchronize with external systems. For example, you might want to control a non-React component based on the React state, set up a server connection, or send an analytics log when a component appears on the screen. Effects let you run some code after rendering so that you can synchronize your component with some system outside of React.</p>
+
+    <h2>What are Effects?</h2>
+    <p>Before writing Effects, you need to be familiar with two types of logic inside React components. <strong>Rendering code</strong> lives at the top level of your component. This is where you take props and state, transform them, and return the JSX you want to see on the screen. Rendering code must be pure.</p>
+    <p><strong>Event handlers</strong> are nested inside your components. They contain side effects and do things like update the state or perform an HTTP request. Although event handlers are defined inside your component, they don't run during rendering.</p>
+    <p>Effects let you specify side effects that are caused by rendering itself, rather than by a particular event. Sending a message in the chat is an event because it is directly caused by the user clicking a specific button. However, setting up a server connection is an Effect because it should happen no matter which interaction caused the component to appear.</p>
+
+    <pre><code><span class="c">// 渲染代码：纯函数，只做计算</span>
+<span class="k">function</span> <span class="f">VideoPlayer</span>({ src, isPlaying }) {
+  <span class="k">return</span> &lt;video src={src} /&gt;;
+}
+
+<span class="c">// 事件处理：由用户交互触发</span>
+<span class="k">function</span> <span class="f">handleClick</span>() {
+  <span class="f">setCount</span>(count + <span class="s">1</span>);
+}</code></pre>
+
+    <h2>How to write an Effect</h2>
+    <p>To write an Effect, follow these three steps: declare an Effect, specify its dependencies, and add cleanup if needed. Let's look at each step in detail.</p>
+    <h3>Step 1: Declare an Effect</h3>
+    <p>To declare an Effect in your component, import the <code>useEffect</code> Hook from React and call it at the top level of your component, outside of any conditions. Then, pass a function as the first argument. This function is your Effect, and it will run after React commits changes to the DOM.</p>
+    <pre><code><span class="k">import</span> { useEffect } <span class="k">from</span> <span class="s">'react'</span>;
+
+<span class="k">function</span> <span class="f">VideoPlayer</span>({ isPlaying }) {
+  <span class="k">const</span> ref = <span class="f">useRef</span>(<span class="k">null</span>);
+
+  <span class="f">useEffect</span>(() =&gt; {
+    <span class="k">const</span> player = ref.current;
+    <span class="k">if</span> (isPlaying) player.<span class="f">play</span>();
+    <span class="k">else</span> player.<span class="f">pause</span>();
+  });
+
+  <span class="k">return</span> &lt;video ref={ref} src=<span class="s">"/video.mp4"</span> /&gt;;
+}</code></pre>
+    <blockquote>Pitfall: This Effect runs after every single render, including the first one. Without dependencies, it re-synchronizes the player on every keystroke typed elsewhere in the tree.</blockquote>
+
+    <h3>Step 2: Specify the dependencies</h3>
+    <p>Notice that you did not pass an array of dependencies. React will re-run your Effect after every single render of your component. In many cases this is not what you want: you only want to re-run it when <code>isPlaying</code> changes. Add it to the dependency array to tell React to skip re-running the Effect when it has not changed.</p>
+
+    <h3>Step 3: Add cleanup if needed</h3>
+    <p>React calls your setup and cleanup functions whenever the component mounts, unmounts, and re-renders. Effects can return a cleanup function. The cleanup function runs before the Effect runs again, and once more when the component unmounts. This is how you can "undo" whatever your setup was doing — cancel a subscription, clear a timer, abort a request.</p>
+    <pre><code><span class="f">useEffect</span>(() =&gt; {
+  <span class="k">const</span> connection = <span class="f">createConnection</span>(serverUrl);
+  connection.<span class="f">connect</span>();
+  <span class="k">return</span> () =&gt; connection.<span class="f">disconnect</span>();
+}, [serverUrl]);</code></pre>
+
+    <h2>Why does StrictMode run Effects twice?</h2>
+    <p>In development, React with Strict Mode mounts each component twice to help you find bugs. This means your Effect's setup runs, its cleanup runs, and then the setup runs again. In production this does not happen. If your cleanup is written correctly, the double-run should be invisible — and if it isn't, that usually indicates a missing cleanup.</p>
+
+    <hr>
+    <p class="tip">本地测试提示：讲到这里，选中「In development, React with Strict Mode mounts each component twice」试试，看它有没有抓住 StrictMode 这个语境。</p>
+  </article>
+</div>
+
+<script>
+  window.DOCLENS_CONFIG = { host: 'http://127.0.0.1:11434', model: 'qwen3.5:4b', think: false, temperature: 0.3 };
+</script>
+<script src="content.js"></script>
+</body>
+</html>

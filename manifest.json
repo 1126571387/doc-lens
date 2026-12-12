@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "DocLens · 文档内联解析",
+  "version": "0.1.0",
+  "description": "选中技术文档中的任意段落，在页面内直接得到中文解析，不跳转页面。由本地 Ollama 驱动。",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "http://127.0.0.1:11434/*",
+    "http://localhost:11434/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "DocLens 设置"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+package-lock.json
+
+# 测试产物
+tests/*.png
+tests/*.log
+tests/out*.txt
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

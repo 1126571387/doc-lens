@@ -1,0 +1,15 @@
+{
+  "name": "doclens-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DocLens 端到端回归：demo 模式 + 扩展模式",
+  "scripts": {
+    "test": "node e2e.js",
+    "test:light": "node e2e.js --light",
+    "test:ext": "node ext.js --native",
+    "test:ext:sandbox": "node ext.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.1.0"
+  }
+}
